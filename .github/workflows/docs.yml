@@ -5,6 +5,10 @@
 #
 # All build logic lives in the root Justfile (recipe: `ci-docs`).
 # Same command runs locally and in CI — keeps dev/CI parity.
+#
+# On a pull request it builds the site and deploys nothing. That is the only
+# check a change to css/ or templates/ gets (ci.yml tests the plugins), so a
+# theme bump or a stylesheet change is built before it merges.
 
 name: Docs
 
@@ -22,6 +26,20 @@ on:
       - "requirements.txt"
       - ".toolkit-version"
       - ".github/workflows/docs.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "css/**"
+      - "parts/**"
+      - "plugins/**"
+      - "templates/**"
+      - "bin/**"
+      - "Justfile"
+      - "requirements.txt"
+      - ".gitmodules"
+      - ".toolkit-version"
+      - ".github/workflows/docs.yml"
   workflow_dispatch:
 
 permissions:
@@ -29,9 +47,11 @@ permissions:
   pages: write
   id-token: write
 
+# Deploys queue in one group and are never cancelled half-way. Each pull request
+# has its own group, where a new push replaces the build of the push before it.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('docs-pr-{0}', github.event.pull_request.number) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # Opt JS actions into Node 24 (configure-pages@v5 still declares Node 20).
@@ -76,8 +96,8 @@ jobs:
       # Three caches, scoped by what invalidates them:
       #   1) Python venv      — invalidated by requirements.txt
       #   2) npm globals + tarballs — invalidated by Justfile (where
-      #      `npm install -g mystmd` etc. live; pin versions there if/when
-      #      we want stricter cache hits)
+      #      the pinned mystmd version lives: changing the pin changes
+      #      the key, so the new version is installed and not the cached one)
       #   3) book-theme submodule — invalidated by .gitmodules or
       #      .toolkit-version
 
@@ -148,15 +168,18 @@ jobs:
           BASE_URL: ${{ steps.base.outputs.BASE_URL }}
         run: just ci-docs
 
+      # A pull request stops here: built, nothing uploaded.
       - uses: actions/configure-pages@v5
+        if: ${{ github.event_name != 'pull_request' }}
       - uses: actions/upload-pages-artifact@v5
+        if: ${{ github.event_name != 'pull_request' }}
         with:
           path: "docs/_build/html"
 
   deploy:
     name: Deploy
     needs: build
-    if: ${{ always() && needs.build.result == 'success' }}
+    if: ${{ always() && github.event_name != 'pull_request' && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages

@@ -41,9 +41,30 @@ venv:
 python-deps: venv
     uv pip install --python {{python}} -r {{requirements}}
 
-# Install mystmd globally via npm.
+# mystmd is pinned, so that a build fails because of a change here and not
+# because a new mystmd came out that day. Raise it on purpose; the docs
+# workflow's npm cache is keyed on this file, so a new pin is installed fresh.
+MYST_VERSION := "1.15.0"
+
+# Install mystmd globally via npm, at the pinned version. On your machine an
+# existing install of another version is left alone and only reported: changing
+# someone's global tools is not this recipe's call. In CI it is replaced.
 node-deps:
-    @command -v myst >/dev/null || npm install -g mystmd
+    #!/usr/bin/env bash
+    set -euo pipefail
+    want="{{MYST_VERSION}}"
+    if ! command -v myst >/dev/null 2>&1; then
+        npm install -g "mystmd@${want}"
+    else
+        have=$(myst --version 2>/dev/null | head -1 | tr -d 'v ')
+        if [ "$have" != "$want" ] && [ -n "${CI:-}" ]; then
+            # In CI the install is ours (it can come from an older cache): make it the pin.
+            npm install -g "mystmd@${want}"
+        elif [ "$have" != "$want" ]; then
+            echo "note: myst ${have} is installed; this repo pins ${want} (what CI builds with)."
+            echo "      To match exactly:  npm install -g mystmd@${want}"
+        fi
+    fi
 
 # ── Docs (dogfood site at docs/) ──────────────────────────────────────────
 

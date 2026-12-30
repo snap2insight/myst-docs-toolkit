@@ -1,5 +1,5 @@
 # myst-mermaid plugin config for the toolkit's own docs site.
-# Picked up by ../plugins/myst-mermaid/plugin.py at build time.
+# Picked up by ../plugins/myst-mermaid/plugin.mjs at build time.
 
 dual_render: true
 

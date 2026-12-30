@@ -78,6 +78,19 @@ update-dates: python-deps
 build-css:
     ./bin/build-css.sh
 
+# ── Plugins ───────────────────────────────────────────────────────────────
+
+# Rebuild plugins/myst-mermaid/plugin.mjs from src/plugin.mjs. Run after any
+# change to the source and commit the result: sites load the built file.
+# `npm ci` installs the two build-time packages (esbuild, yaml) at the versions
+# in package-lock.json, so the same source gives the same file everywhere.
+build-mermaid-plugin:
+    cd plugins/myst-mermaid && npm ci --no-audit --no-fund && node build.mjs
+
+# Fail if plugin.mjs is not what the source builds into. Used by CI.
+check-mermaid-plugin: build-mermaid-plugin
+    git diff --exit-code -- plugins/myst-mermaid/plugin.mjs
+
 # ── Sync (vendor toolkit into a downstream docs site) ─────────────────────
 
 # Copy toolkit assets into a downstream site (wraps bin/sync.sh).
@@ -90,10 +103,11 @@ sync target:
 # Run all plugin tests (Python + mermaid-cli integration).
 test: test-python test-mmdc
 
-# Python unit tests for the myst-mermaid plugin.
-# Not parallelized — small suite, parallel-worker startup would be net slower.
+# Unit tests for the myst-mermaid plugin. Every test runs against plugin.py and
+# against plugin.mjs, and test_parity.py checks that the two give the same result.
+# (The recipe keeps its name; it now needs node as well as Python.)
 test-python: python-deps
-    {{pytest}} plugins/myst-mermaid/tests/test_plugin.py -v
+    {{pytest}} plugins/myst-mermaid/tests/test_plugin.py plugins/myst-mermaid/tests/test_parity.py -v -n auto
 
 # Ensure mmdc + matching Chrome are installed (idempotent helper).
 _install-mmdc:

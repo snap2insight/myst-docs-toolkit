@@ -199,10 +199,11 @@ Applied selectively in the Justfile:
 test-mmdc: python-deps _install-mmdc
     {{pytest}} plugins/myst-mermaid/tests/test_mermaid_cli.py -v -n auto
 
-# Sequential — small suite (~18 unit tests, ~8s total). Parallel
-# worker startup would be a net slowdown.
+# Each test starts the plugin as a process, once for plugin.py and once
+# for plugin.mjs, and test_parity.py runs about a hundred cases through
+# both — slow one at a time, so these run in parallel too.
 test-python: python-deps
-    {{pytest}} plugins/myst-mermaid/tests/test_plugin.py -v
+    {{pytest}} plugins/myst-mermaid/tests/test_plugin.py plugins/myst-mermaid/tests/test_parity.py -v -n auto
 ```
 
 Rule of thumb: parallelize when individual tests are slow and have

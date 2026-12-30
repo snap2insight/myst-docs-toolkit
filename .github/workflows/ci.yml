@@ -1,7 +1,8 @@
 # Plugin tests — runs on every push and PR.
 #
 # Two layers (both invoked via `just test`):
-#   1. Python unit tests for plugins/myst-mermaid/plugin.py
+#   1. Unit tests for the myst-mermaid plugin, each run against plugin.py
+#      and plugin.mjs, and a check that the two give the same result
 #      (verifies AST transform shape, config merging, dual-render, etc.)
 #   2. mermaid-cli integration tests that feed the plugin's output
 #      through @mermaid-js/mermaid-cli (mmdc) and assert the rendered
@@ -43,6 +44,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # The unit tests run plugin.mjs as well as plugin.py.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -57,6 +63,11 @@ jobs:
           key: ${{ runner.os }}-venv-${{ hashFiles('requirements.txt') }}
           restore-keys: |
             ${{ runner.os }}-venv-
+
+      - name: plugin.mjs is built from its source (just check-mermaid-plugin)
+        # plugin.mjs is a generated file that sites load directly. A change to
+        # src/plugin.mjs that is not rebuilt would ship nothing; this catches it.
+        run: just check-mermaid-plugin
 
       - name: Run unit tests (just test-python)
         run: just test-python

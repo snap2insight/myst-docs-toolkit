@@ -24,8 +24,7 @@ project:
   # The plugin lives inside the same repo at ../plugins/myst-mermaid/.
   # Dogfooded on the plugin's own docs page (plugins/myst-mermaid.md).
   plugins:
-    - type: executable
-      path: ../plugins/myst-mermaid/plugin.py
+    - ../plugins/myst-mermaid/plugin.mjs
     - https://github.com/choldgraf/myst-substitutions/releases/download/v0.1/index.mjs
   substitutions:
     date: "2026-05-18"

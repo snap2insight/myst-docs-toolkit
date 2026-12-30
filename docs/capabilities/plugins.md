@@ -13,7 +13,7 @@ relevant) configuration schema.
 
 | Plugin | What it does | Delivery |
 |---|---|---|
-| [`myst-mermaid`](../plugins/myst-mermaid.md) | Pre-processes mermaid blocks into light + dark variants so diagrams render correctly in both themes. | Executable plugin (Python) via `project.plugins` |
+| [`myst-mermaid`](../plugins/myst-mermaid.md) | Pre-processes mermaid blocks into light + dark variants so diagrams render correctly in both themes. | JavaScript plugin via `project.plugins` (also available as a Python executable plugin) |
 | [`myst-figure-viewer`](../plugins/myst-figure-viewer.md) | Adds an interactive zoom / pan / fullscreen overlay to mermaid diagrams, `<figure>` blocks, and standalone images. | Runtime JS via `{anywidget}` directive in `parts/footer.md` |
 
 ## How a site enables a plugin
@@ -25,8 +25,7 @@ There are two enablement paths depending on the plugin's delivery model.
 ```yaml
 project:
   plugins:
-    - type: executable
-      path: _toolkit/plugins/myst-mermaid/plugin.py
+    - _toolkit/plugins/myst-mermaid/plugin.mjs
 ```
 
 The plugin runs at *build time* and transforms the AST. `myst-mermaid`
@@ -54,10 +53,13 @@ MyST supports several plugin shapes:
 
 - **Executable plugins** — written in any language that can read JSON
   from stdin and write JSON to stdout. Load via
-  `type: executable, path: ...`. `myst-mermaid` uses this.
-- **JavaScript plugins** — TypeScript / JS modules registered for
-  build-time transforms, directives, and roles. Load via
-  `type: javascript, path: ...`.
+  `type: executable, path: ...`. MyST starts one process per page, so
+  the cost grows with the size of the site. `myst-mermaid` ships in
+  this form as `plugin.py`.
+- **JavaScript plugins** — a single `.mjs` module registered for
+  build-time transforms, directives, and roles. Loaded once, run inside
+  the MyST process. Load via `type: javascript, path: ...` or just the
+  path. `myst-mermaid` ships in this form as `plugin.mjs`.
 - **Runtime widgets via `{anywidget}`** — ESM JS modules that execute
   in the browser. Loaded by MyST's anywidget integration; book-theme
   mounts each widget instance inside a shadow-DOM container.

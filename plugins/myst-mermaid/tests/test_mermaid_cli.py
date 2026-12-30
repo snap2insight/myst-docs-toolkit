@@ -27,7 +27,16 @@ from pathlib import Path
 
 import pytest
 
-PLUGIN = Path(__file__).resolve().parents[1] / "plugin.py"
+from implementations import IMPLEMENTATIONS
+
+# The command of the implementation under test. Set by `implementation` below.
+COMMAND: list[str] = []
+
+
+@pytest.fixture(autouse=True, params=IMPLEMENTATIONS)
+def implementation(request, monkeypatch):
+    """Render the output of plugin.py and of plugin.mjs."""
+    monkeypatch.setattr(sys.modules[__name__], "COMMAND", request.param)
 
 
 def has_mmdc() -> bool:
@@ -42,7 +51,7 @@ pytestmark = pytest.mark.skipif(
 
 def run_plugin(stdin: str, args: list[str]) -> dict:
     proc = subprocess.run(
-        [sys.executable, str(PLUGIN), *args],
+        [*COMMAND, *args],
         input=stdin,
         capture_output=True,
         text=True,

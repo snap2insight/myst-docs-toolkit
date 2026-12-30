@@ -35,7 +35,8 @@ myst-docs-toolkit/
 │   └── footer.md                        — generic default footer
 ├── plugins/
 │   └── myst-mermaid/                    — dual-theme mermaid plugin
-│       ├── plugin.py
+│       ├── plugin.mjs                   — JavaScript form (built from src/)
+│       ├── plugin.py                    — Python form
 │       ├── css/mermaid.css              — canonical mermaid CSS (also composed)
 │       └── ...
 ├── bin/

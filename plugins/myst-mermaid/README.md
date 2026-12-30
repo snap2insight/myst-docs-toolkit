@@ -1,6 +1,6 @@
 # myst-mermaid
 
-A generic MyST executable plugin that pre-processes Mermaid diagrams in
+A generic MyST plugin that pre-processes Mermaid diagrams in
 the AST, optionally rendering each diagram twice (once with the
 configured light theme, once forced to `theme: dark`) so the site looks
 right in both light and dark mode. CSS shipped in the parent toolkit's
@@ -11,7 +11,19 @@ No company branding, no organization-specific knobs — pure MyST + Mermaid.
 
 ## Install
 
-In your MyST project's `myst.yml`:
+The plugin comes in two forms that give the same result. Use one.
+
+**`plugin.mjs` (recommended).** A MyST JavaScript plugin: MyST loads it
+once and runs it inside its own process. Nothing to install.
+
+```yaml
+project:
+  plugins:
+    - _toolkit/plugins/myst-mermaid/plugin.mjs
+```
+
+**`plugin.py`.** A MyST executable plugin, for a site that already uses
+it or wants to read and change the plugin as one Python file.
 
 ```yaml
 project:
@@ -20,17 +32,33 @@ project:
       path: _toolkit/plugins/myst-mermaid/plugin.py
 ```
 
-(If your project doesn't symlink the toolkit at `_toolkit/`, point at
-wherever you've placed `myst-mermaid/plugin.py`.)
-
-Python dependencies (the plugin is one Python file plus two libraries):
-
 ```bash
 pip install pyyaml jsonschema
 ```
 
 `jsonschema` is optional; if missing, schema validation is silently
 skipped.
+
+(If your project doesn't symlink the toolkit at `_toolkit/`, point at
+wherever you've placed the `myst-mermaid/` folder.)
+
+### Which one
+
+MyST starts an executable plugin once for **every page** of the site, and
+starts them all at the same time, whether or not the page has a diagram.
+For a small site that goes unnoticed. For a site of several hundred pages
+it is several hundred Python processes at once, each loading PyYAML and
+the Mermaid schema. On a site of about 750 pages that was measured at
+close to a minute of processor time and more than 10 GB of memory at the
+peak. `plugin.mjs` has neither cost, so it is the one to use unless you
+have a reason not to.
+
+The two differ in one thing: `plugin.py` checks the merged config against
+Mermaid's JSON schema and prints a warning when it does not fit (it never
+stops the build). `plugin.mjs` does not check.
+
+To move a site from `plugin.py` to `plugin.mjs`, change the entry in
+`myst.yml`. `myst-mermaid.yml`, the CSS and the pages stay as they are.
 
 ## Configure
 
@@ -136,7 +164,14 @@ array reference if MyST gains support.
 
 ```
 myst-mermaid/
-├── plugin.py                          — the plugin (single Python file)
+├── plugin.mjs                         — the plugin as a MyST JavaScript plugin
+│                                        (generated: do not edit)
+├── src/plugin.mjs                     — its source
+├── build.mjs, package.json,
+│   package-lock.json                  — build src/plugin.mjs into plugin.mjs
+│                                        (`just build-mermaid-plugin`)
+├── plugin.py                          — the plugin as a MyST executable plugin
+│                                        (single Python file)
 ├── mermaid.schema.json                — cached Mermaid config schema
 ├── css/
 │   └── mermaid.css                    — companion CSS (also in toolkit's site.css)

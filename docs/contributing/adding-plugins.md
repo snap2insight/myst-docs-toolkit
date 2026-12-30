@@ -10,12 +10,24 @@ How to add a new plugin to the toolkit.
 
 | Type | Language | When to use |
 |---|---|---|
-| **Executable** | Python (or anything that can read/write JSON on stdin/stdout) | Transforms that walk the MDAST; cross-language friendly |
-| **JavaScript** | JS/TS | Custom directives, roles, or transforms that need to integrate with MyST's JS runtime |
+| **JavaScript** | JS (one `.mjs` file) | Transforms, directives and roles. Loaded once and run inside the MyST process |
+| **Executable** | Python (or anything that can read/write JSON on stdin/stdout) | A transform you want in another language, on sites small enough not to mind the cost below |
 
-The current `myst-mermaid` is executable Python. Add a JS plugin if
-you need a directive (e.g., a new `{video}` directive) — that's where
-JS support is cleaner.
+Prefer JavaScript for a transform. MyST starts an executable plugin
+once for every page of a site, all at the same time, whether or not the
+page has anything for it to do. On a site of several hundred pages that
+is several hundred processes at once. A JavaScript plugin is loaded
+once and each page is a function call.
+
+`myst-mermaid` has both: `plugin.py` came first, and `plugin.mjs` was
+added when the per-page cost showed on a large site. Its tests run
+every case against both and compare the results, which is the pattern
+to copy if you port a plugin.
+
+A JavaScript plugin must be a single `.mjs` file, and MyST cannot
+install packages for it. If it needs one, bundle it: see
+`plugins/myst-mermaid/build.mjs` and `just build-mermaid-plugin`, and
+commit the built file next to its source.
 
 ## Layout
 
@@ -37,6 +49,23 @@ make it a `pip`-installable package — the plugin lives inside the
 toolkit, period.
 
 ## Implement the MyST plugin protocol
+
+For a JavaScript plugin, the module's default export names the plugin
+and lists its transforms; each transform is a function that changes the
+page tree in place. `plugins/myst-mermaid/src/plugin.mjs` is a full
+example:
+
+```js
+const transform = {
+  name: 'your-transform',
+  stage: 'document',
+  plugin: () => (tree) => {
+    // Walk tree.children and change them in place.
+  },
+};
+
+export default { name: 'your-plugin', transforms: [transform] };
+```
 
 For an executable plugin, your entry point:
 

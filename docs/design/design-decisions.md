@@ -49,16 +49,29 @@ which stays separate from per-site content. See
 Sites stay focused on writing. Adding a new site is one branding +
 toolkit reference, not copy-pasting infrastructure.
 
-## Plugins are inspectable Python files, not opaque packages
+## Plugins are inspectable source files, not opaque packages
 
-**Decision:** the `myst-mermaid` plugin is a single Python file in
-`plugins/myst-mermaid/plugin.py`, not a `pip`-installed package.
+**Decision:** the `myst-mermaid` plugin is source in this repo
+(`plugins/myst-mermaid/plugin.py`, and `src/plugin.mjs` for the
+JavaScript form), not a `pip`- or `npm`-installed package.
 
 **Why:** anyone consuming the toolkit can `cat plugins/myst-mermaid/plugin.py`
 and see exactly what's running. No supply-chain surprises from a
 third-party package. The trade-off is that contributors edit it
 inline; if the plugin grows substantially we can split it into modules,
 but at ~250 lines today, one file is the right size.
+
+**One exception, made knowingly.** `plugin.mjs`, the JavaScript form, is
+a generated file that contains the `yaml` npm package next to our
+source. MyST loads a JavaScript plugin as a single `.mjs` and cannot
+install packages for it, and the plugin has to read and write YAML. The
+JavaScript form exists because the Python form costs one process per
+page (see [the plugin's page](../plugins/myst-mermaid.md)). What keeps
+it inspectable: the package is one, has no dependencies of its own, and
+is pinned to an exact version in `package-lock.json`; the built file is
+committed and not minified; and CI rebuilds it and fails if it differs
+from what the source gives. A site that wants no third-party code in
+its build can keep using `plugin.py`.
 
 ## Block-kind hero (split-image / justified) over a custom directive
 

@@ -17,8 +17,7 @@ In `myst.yml`:
 ```yaml
 project:
   plugins:
-    - type: executable
-      path: _toolkit/plugins/myst-mermaid/plugin.py
+    - _toolkit/plugins/myst-mermaid/plugin.mjs
 ```
 
 `_toolkit/` is the symlink (or clone) of this toolkit repo that

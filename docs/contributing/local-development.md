@@ -119,8 +119,9 @@ Both tools are friction-removers, not requirements. If you're doing a
 single quick edit and don't want to install them:
 
 - `myst build --html` directly works fine if you have mystmd installed.
-- `pytest plugins/myst-mermaid/tests/test_plugin.py` runs the Python
-  unit tests with any pytest install.
+- `pytest plugins/myst-mermaid/tests/test_plugin.py` runs the plugin's
+  unit tests with any pytest install (it needs `node` too, for
+  `plugin.mjs`).
 - `bin/build-css.sh` and `bin/sync.sh` are plain shell scripts.
 
 The `just` recipes just wrap these with the right environment so

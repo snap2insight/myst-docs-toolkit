@@ -1,8 +1,11 @@
 """
-Unit tests for plugins/myst-mermaid/plugin.py.
+Unit tests for the myst-mermaid plugin, in both its forms: plugin.py (a MyST
+executable plugin) and plugin.mjs (a MyST JavaScript plugin).
 
-Runs the plugin as a subprocess (the same way MyST invokes it) and asserts
-on the JSON it emits. Covers:
+Every test runs twice, once against each. Both take a page tree on stdin and
+write the result on stdout (that is how MyST calls plugin.py; plugin.mjs has
+the same command line for these tests), so one set of assertions covers both.
+Covers:
 
   - PLUGIN_SPEC is well-formed when invoked with no args.
   - Various input shapes (code block, mermaid node, directive) are recognized.
@@ -27,12 +30,21 @@ from typing import Any
 
 import pytest
 
-PLUGIN = Path(__file__).resolve().parents[1] / "plugin.py"
+from implementations import IMPLEMENTATIONS
+
+# The command of the implementation under test. Set by `implementation` below.
+COMMAND: list[str] = []
+
+
+@pytest.fixture(autouse=True, params=IMPLEMENTATIONS)
+def implementation(request, monkeypatch):
+    """Run each test once against plugin.py and once against plugin.mjs."""
+    monkeypatch.setattr(sys.modules[__name__], "COMMAND", request.param)
 
 
 def run_plugin(stdin: str | None = None, args: list[str] | None = None, cwd: str | None = None) -> dict[str, Any]:
-    """Invoke plugin.py and return parsed JSON stdout."""
-    cmd = [sys.executable, str(PLUGIN), *(args or [])]
+    """Invoke the plugin under test and return parsed JSON stdout."""
+    cmd = [*COMMAND, *(args or [])]
     proc = subprocess.run(
         cmd,
         input=stdin,
@@ -320,7 +332,7 @@ class TestEdgeCases:
     def test_empty_stdin_does_not_crash(self):
         # Plugin should handle empty input gracefully.
         proc = subprocess.run(
-            [sys.executable, str(PLUGIN), "--transform", "mermaid-dual"],
+            [*COMMAND, "--transform", "mermaid-dual"],
             input="",
             capture_output=True,
             text=True,
@@ -332,7 +344,7 @@ class TestEdgeCases:
             {"type": "code", "lang": "mermaid", "value": "graph LR\nA --> B"}
         ]}
         out_raw = subprocess.run(
-            [sys.executable, str(PLUGIN), "--transform", "some-other-transform"],
+            [*COMMAND, "--transform", "some-other-transform"],
             input=json.dumps(ast),
             capture_output=True,
             text=True,

@@ -36,7 +36,9 @@ myst-docs-toolkit/
 │   └── footer.md            ← default footer
 ├── plugins/
 │   ├── README.md
-│   └── myst-mermaid/        ← Python executable plugin
+│   └── myst-mermaid/        ← plugin, in a JavaScript and a Python form
+│       ├── plugin.mjs       ← built from src/plugin.mjs
+│       ├── src/plugin.mjs
 │       ├── plugin.py
 │       ├── README.md
 │       ├── mermaid.schema.json

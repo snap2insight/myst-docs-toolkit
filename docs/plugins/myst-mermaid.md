@@ -4,7 +4,7 @@ title: myst-mermaid
 
 # myst-mermaid
 
-A Python executable MyST plugin that pre-processes mermaid diagrams in
+A MyST plugin that pre-processes mermaid diagrams in
 the AST: it emits each diagram twice (once with the user-configured
 light theme, once forced into `theme: dark`) wrapped in
 `.mermaid-light` and `.mermaid-dark` containers. The toolkit's
@@ -33,7 +33,20 @@ Mermaid's `theme: dark` applied.
 
 ## Install
 
-In your site's `myst.yml`:
+The plugin comes in two forms that give the same result. Use one.
+
+**`plugin.mjs` (recommended)** is a MyST JavaScript plugin. MyST loads
+it once and runs it inside its own process, and there is nothing to
+install. In your site's `myst.yml`:
+
+```yaml
+project:
+  plugins:
+    - _toolkit/plugins/myst-mermaid/plugin.mjs
+```
+
+**`plugin.py`** is a MyST executable plugin, for a site that already
+uses it or wants the plugin as one Python file it can read and change:
 
 ```yaml
 project:
@@ -42,14 +55,27 @@ project:
       path: _toolkit/plugins/myst-mermaid/plugin.py
 ```
 
-Python dependencies (one-time, system-wide or in your build venv):
-
 ```bash
 pip install pyyaml jsonschema
 ```
 
 `jsonschema` is optional — if missing, schema validation is silently
 skipped.
+
+### Which one
+
+MyST starts an executable plugin once for **every page** of the site,
+all at the same time, whether or not the page has a diagram. A small
+site does not notice. A site of several hundred pages gets several
+hundred Python processes at once, each loading PyYAML and the Mermaid
+schema: on a site of about 750 pages that was measured at close to a
+minute of processor time and more than 10 GB of memory at the peak.
+`plugin.mjs` has neither cost.
+
+To move a site from one to the other, change the entry in `myst.yml`.
+`myst-mermaid.yml`, the CSS and the pages stay as they are.
+
+This site builds with `plugin.mjs`.
 
 ## Configure
 
@@ -111,14 +137,21 @@ merged config applied. No container wrapping; no CSS toggling needed.
 
 ## How it works inside
 
-1. MyST hands the plugin a JSON-serialized AST on stdin.
+1. MyST hands the plugin each page's AST: as a function argument for
+   `plugin.mjs`, as JSON on stdin for `plugin.py`.
 2. The plugin walks the tree looking for `mermaid` nodes, `code` blocks
    with `lang: mermaid`, or `{mermaid}` directive nodes.
 3. For each match, it parses the body's inline frontmatter (if any),
-   deep-merges with the global `myst-mermaid.yml` config, validates
-   against the Mermaid config JSON schema (best-effort), and produces
-   the dual-container shape.
-4. Writes the transformed AST back to stdout.
+   deep-merges with the global `myst-mermaid.yml` config, and produces
+   the dual-container shape. `plugin.py` also checks the merged config
+   against the Mermaid config JSON schema (best-effort).
+4. The transformed AST goes back to MyST (`plugin.py` writes it to
+   stdout).
+
+`plugin.mjs` is a generated file: its source is `src/plugin.mjs`, built
+together with the `yaml` package into one file, because MyST loads a
+JavaScript plugin as a single `.mjs` and cannot install packages for
+it. The tests run every case against both forms and compare the results.
 
 ## Limitations
 
@@ -126,8 +159,9 @@ merged config applied. No container wrapping; no CSS toggling needed.
   diagrams — that's still Mermaid's job, done client-side at page load.
   The plugin just ensures both light and dark versions reach the page
   with the right config.
-- Schema validation is best-effort. If `jsonschema` isn't installed or
-  the schema fails to fetch, validation is skipped silently.
+- Schema validation is best-effort and only in `plugin.py`. If
+  `jsonschema` isn't installed or the schema fails to fetch, validation
+  is skipped silently. `plugin.mjs` does not validate.
 - The toolkit's CSS uses `html.dark`, `[data-theme="dark"]`, and
   `prefers-color-scheme: dark` to detect mode. If your theme uses a
   different mechanism, layer additional rules over the toolkit CSS.
@@ -155,7 +189,7 @@ layered after the toolkit's.
 
 ## Related
 
-- Plugin source: [`plugins/myst-mermaid/plugin.py`](https://github.com/snap2insight/myst-docs-toolkit/blob/main/plugins/myst-mermaid/plugin.py)
+- Plugin source: [`plugins/myst-mermaid/src/plugin.mjs`](https://github.com/snap2insight/myst-docs-toolkit/blob/main/plugins/myst-mermaid/src/plugin.mjs) and [`plugins/myst-mermaid/plugin.py`](https://github.com/snap2insight/myst-docs-toolkit/blob/main/plugins/myst-mermaid/plugin.py)
 - Companion CSS: [`plugins/myst-mermaid/css/mermaid.css`](https://github.com/snap2insight/myst-docs-toolkit/blob/main/plugins/myst-mermaid/css/mermaid.css)
 - Example config: [`plugins/myst-mermaid/examples/myst-mermaid.example.yml`](https://github.com/snap2insight/myst-docs-toolkit/blob/main/plugins/myst-mermaid/examples/myst-mermaid.example.yml)
 - Mermaid config reference: [mermaid.js.org/config](https://mermaid.js.org/config/)

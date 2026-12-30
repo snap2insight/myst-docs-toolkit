@@ -43,8 +43,7 @@ Enable the mermaid plugin:
 ```yaml
 project:
   plugins:
-    - type: executable
-      path: _toolkit/plugins/myst-mermaid/plugin.py
+    - _toolkit/plugins/myst-mermaid/plugin.mjs
 ```
 
 ## What's *not* a capability

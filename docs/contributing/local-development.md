@@ -36,7 +36,7 @@ just setup
 
 1. Creates a `.venv/` via `uv venv` (idempotent — re-running is a no-op).
 2. `uv pip install -r requirements.txt` into the venv (pyyaml, jsonschema, pytest, pytest-xdist).
-3. `npm install -g mystmd` if `myst` isn't already on `PATH`.
+3. `npm install -g mystmd@<the version pinned in the Justfile>` if `myst` isn't already on `PATH`.
 
 Run `just` (no args) at any point to list every recipe with its docstring.
 

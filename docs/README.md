@@ -15,7 +15,7 @@ docs sites in the same org can share.
 
 | Piece | Role |
 |---|---|
-| [`templates/book-theme/`](https://github.com/snap2insight/myst-docs-toolkit/tree/main/templates) | Vendored `myst-templates/book-theme`, pinned via `.toolkit-version`. Sites reference this instead of fetching from the MyST registry, so builds are reproducible. |
+| [`templates/book-theme/`](https://github.com/snap2insight/myst-docs-toolkit/tree/main/templates) | Vendored `book-theme` 1.4.1 with one change ([what and why](capabilities/templates.md)), pinned via `.toolkit-version`. Sites reference this instead of fetching from the MyST registry, so builds are reproducible. |
 | [`css/site.css`](https://github.com/snap2insight/myst-docs-toolkit/blob/main/css/site.css) | CSS overlay for landing-page block kinds (`.split-image`, `.justified`), the `{button}` role, footer grid, and mermaid dual-theme toggling. |
 | [`parts/footer.md`](https://github.com/snap2insight/myst-docs-toolkit/blob/main/parts/footer.md) | Minimal default footer. Consumers override by pointing at their own. |
 | [`plugins/myst-mermaid/`](https://github.com/snap2insight/myst-docs-toolkit/tree/main/plugins/myst-mermaid) | Python MyST plugin: pre-renders mermaid blocks in light + dark variants. |

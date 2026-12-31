@@ -24,7 +24,7 @@ myst-docs-toolkit/
 ├── LICENSE                              — MIT
 ├── .toolkit-version                     — pins the upstream book-theme commit
 ├── templates/
-│   └── book-theme/                      — submodule of myst-templates/book-theme
+│   └── book-theme/                      — submodule: book-theme 1.4.1 + one change (docs/capabilities/templates.md)
 ├── css/
 │   ├── README.md                        — explains the build flow
 │   ├── site.css                         — GENERATED composed stylesheet

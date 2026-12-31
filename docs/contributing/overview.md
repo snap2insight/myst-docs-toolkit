@@ -29,7 +29,7 @@ myst-docs-toolkit/
 ├── LICENSE                  ← MIT
 ├── .toolkit-version         ← pinned book-theme commit (SHA)
 ├── templates/
-│   └── book-theme/          ← submodule of myst-templates/book-theme
+│   └── book-theme/          ← submodule: book-theme 1.4.1 with one change
 ├── css/
 │   └── site.css             ← the CSS overlay
 ├── parts/

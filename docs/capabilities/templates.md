@@ -5,8 +5,34 @@ title: Templates
 # Templates
 
 The toolkit ships exactly one MyST template:
-**`templates/book-theme/`** — a vendored copy of
-[`myst-templates/book-theme`](https://github.com/myst-templates/book-theme).
+**`templates/book-theme/`** — a vendored copy of `book-theme` 1.4.1 with
+one change, built from the fork
+[`softmentor/book-theme`](https://github.com/softmentor/book-theme)
+(tag `v1.4.1-softmentor.1`).
+
+## The one change from upstream 1.4.1
+
+In upstream
+[`myst-templates/book-theme`](https://github.com/myst-templates/book-theme)
+1.4.1, every statically built page holds the list of all the site's
+pages three times: the page routes return the site config again, with
+one of its projects, on top of the copy the root route loads. The size
+of a built site therefore grows with the square of its page count, three
+times as fast as it has to.
+
+In the build vendored here the page routes return the page alone. On a
+site of 758 pages, a typical page goes from 677 KB to 332 KB and the
+whole site from 703 MB to 441 MB. Nothing a reader sees changes: titles,
+meta tags, sidebar, navigation and page content are the same.
+
+Only the built bundle differs from upstream 1.4.1 (the server bundle and
+the two page-route chunks). The source of the change is the branch
+`release/1.4.1-softmentor` of
+[`softmentor/myst-theme`](https://github.com/softmentor/myst-theme).
+
+To go back to upstream: set the submodule's URL in `.gitmodules` to
+`https://github.com/myst-templates/book-theme.git`, check out the
+upstream commit, and update `.toolkit-version`.
 
 ## Why vendored and pinned
 
